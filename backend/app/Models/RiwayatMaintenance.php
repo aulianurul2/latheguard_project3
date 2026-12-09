@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RiwayatMaintenance extends Model
 {
+    use HasFactory;
+
+    protected $table = 'riwayat_maintenances';
+
     protected $fillable = [
         'komponen_id',
         'mesin_id',
@@ -14,26 +18,29 @@ class RiwayatMaintenance extends Model
         'jenis',
         'jam_saat_servis',
         'catatan',
-        'tanggal_servis',
+        'tanggal_maintenance',
     ];
 
-    protected $casts = [
-        'jam_saat_servis' => 'float',
-        'tanggal_servis'  => 'datetime',
-    ];
-
-    public function komponen(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(Komponen::class);
+        return [
+            'jam_saat_servis' => 'decimal:2',
+            'tanggal_maintenance' => 'datetime',
+        ];
     }
 
-    public function mesin(): BelongsTo
+    public function komponen()
     {
-        return $this->belongsTo(Mesin::class);
+        return $this->belongsTo(Komponen::class, 'komponen_id');
     }
 
-    public function user(): BelongsTo
+    public function mesin()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Mesin::class, 'mesin_id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

@@ -99,6 +99,20 @@
                         Menyimpan servis akan otomatis me-reset <code>jam_terpakai</code> komponen menjadi <strong>0</strong>.
                     </small>
 
+                    @if (session('success'))
+                        <div class="alert alert-success rounded-3">{{ session('success') }}</div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger rounded-3">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <form action="{{ route('maintenance.store') }}" method="POST">
                         @csrf
 

@@ -130,11 +130,6 @@
 						</a>
 					</li>
 
-					<li class="sidebar-item {{ request()->is('monitoring*') ? 'active' : '' }}">
-						<a class="sidebar-link" href="{{ url('/monitoring') }}">
-							<i class="align-middle" data-lucide="monitor"></i> <span class="align-middle">Monitoring Mesin Bubut</span>
-						</a>
-					</li>
 
 					<li class="sidebar-item {{ request()->is('analisis-ai*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ url('/analisis-ai') }}">
@@ -150,7 +145,7 @@
 
 					<li class="sidebar-item {{ request()->is('peralatan*') ? 'active' : '' }}">
 						<a class="sidebar-link" href="{{ url('/peralatan') }}">
-							<i class="align-middle" data-lucide="building-2"></i> <span class="align-middle">Data Mesin & Peralatan</span>
+							<i class="align-middle" data-lucide="building-2"></i> <span class="align-middle">Data Mesin</span>
 						</a>
 					</li>
 
@@ -212,8 +207,8 @@
 				</a>
 
 				<div class="d-none d-sm-inline-block ms-2">
-					<div class="fw-bold text-dark">Bengkel Teknik Mesin</div>
-					<small class="text-muted">Politeknik • Area Produksi A</small>
+					<div class="fw-bold text-dark">Bengkel SahaTek</div>
+					<small class="text-muted" style="font-size: 11px;">Sistem Pemantauan & Penjadwalan Servis Mesin</small>
 				</div>
 
 				<div class="navbar-collapse collapse">

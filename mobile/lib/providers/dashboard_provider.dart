@@ -24,24 +24,66 @@ class DashboardProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    bool mesinLoaded = false;
+
     try {
       final resMesin = await _apiClient.dio.get(ApiConstants.mesins);
-      final List rawMesin = resMesin.data is List
-          ? resMesin.data
-          : (resMesin.data['data'] ?? []);
+      final dataMesin = resMesin.data;
+      final List rawMesin = dataMesin is List
+          ? dataMesin
+          : (dataMesin is Map && dataMesin['data'] is List
+              ? dataMesin['data']
+              : []);
 
       if (rawMesin.isNotEmpty) {
-        final allMesin = rawMesin.map((e) => MesinModel.fromJson(e)).toList();
-        _mesinBubutList =
-            allMesin.where((m) => m.tipeMesin == 'bubut').toList();
-        _mesinPendukungList =
-            allMesin.where((m) => m.tipeMesin != 'bubut').toList();
+        final allMesin = rawMesin
+            .map((e) => MesinModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+
+        _mesinBubutList = allMesin
+            .where((m) => m.tipeMesin.toLowerCase() == 'bubut')
+            .toList();
+        _mesinPendukungList = allMesin
+            .where((m) => m.tipeMesin.toLowerCase() != 'bubut')
+            .toList();
+
+        mesinLoaded = true;
         _isUsingDummy = false;
-      } else {
-        _loadDummyData();
       }
     } catch (_) {
-      // Fallback otomatis jika MesinController di Laravel belum diisi
+      mesinLoaded = false;
+    }
+
+    // Ambil ringkasan jadwal maintenance agar selaras dengan web
+    try {
+      final resJadwal = await _apiClient.dio.get(
+        '/maintenance/jadwal',
+        queryParameters: {'status': 'perlu_perhatian'},
+      );
+      final dataJadwal = resJadwal.data;
+      if (dataJadwal is Map) {
+        final ringkasan = dataJadwal['ringkasan'];
+        if (ringkasan is Map) {
+          _tugasJatuhTempo = (ringkasan['mendekati'] ?? 0) as int;
+          _tugasTerlambat = (ringkasan['terlambat'] ?? 0) as int;
+        } else if (dataJadwal['data'] is List) {
+          final List items = dataJadwal['data'];
+          _tugasJatuhTempo = items
+              .where((item) => item['status_jadwal'] == 'mendekati')
+              .length;
+          _tugasTerlambat = items
+              .where((item) => item['status_jadwal'] == 'terlambat')
+              .length;
+        }
+      }
+    } catch (_) {
+      if (!mesinLoaded) {
+        _tugasJatuhTempo = 2;
+        _tugasTerlambat = 1;
+      }
+    }
+
+    if (!mesinLoaded) {
       _loadDummyData();
     }
 

@@ -33,8 +33,10 @@
 					<span class="text-muted small fw-medium">Total peralatan</span>
 					<span class="bg-primary rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-primary my-2">24</h2>
-				<small class="text-muted">6 kategori peralatan</small>
+				<h2 class="fw-bold text-primary my-2">{{ $totalKomponen }}</h2>
+				<small class="text-muted">
+					{{ $jumlahKategori }} kategori • {{ $komponenRusak }} rusak
+				</small>
 			</div>
 		</div>
 	</div>
@@ -46,8 +48,8 @@
 					<span class="text-muted small fw-medium">Maintenance normal</span>
 					<span class="bg-success rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-success my-2">18</h2>
-				<small class="text-muted">75% dari seluruh peralatan</small>
+				<h2 class="fw-bold text-success my-2">{{ $normal }}</h2>
+				<small class="text-muted">{{ $persenNormal }}% dari seluruh komponen</small>
 			</div>
 		</div>
 	</div>
@@ -59,8 +61,8 @@
 					<span class="text-muted small fw-medium">Mendekati jadwal</span>
 					<span class="bg-warning rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-warning my-2">4</h2>
-				<small class="text-muted">Dalam 14 hari ke depan</small>
+				<h2 class="fw-bold text-warning my-2">{{ $mendekati }}</h2>
+				<small class="text-muted">≥ 80% interval jam pakai</small>
 			</div>
 		</div>
 	</div>
@@ -72,8 +74,8 @@
 					<span class="text-muted small fw-medium">Maintenance terlambat</span>
 					<span class="bg-danger rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-danger my-2">2</h2>
-				<small class="text-muted">Perlu segera dijadwalkan</small>
+				<h2 class="fw-bold text-danger my-2">{{ $terlambat }}</h2>
+				<small class="text-muted">≥ 100% interval / perlu servis</small>
 			</div>
 		</div>
 	</div>
@@ -85,8 +87,8 @@
 					<span class="text-muted small fw-medium">Mesin bubut IoT</span>
 					<span class="bg-primary rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-primary my-2">2 / 2</h2>
-				<small class="text-muted">Seluruh perangkat terhubung</small>
+				<h2 class="fw-bold text-primary my-2">{{ $mesinAktif ?? 0 }} / {{ $totalMesin ?? 0 }}</h2>
+				<small class="text-muted">Perangkat terhubung</small>
 			</div>
 		</div>
 	</div>
@@ -98,19 +100,19 @@
 		<div class="row align-items-center g-3">
 			<div class="col-md-3">
 				<div class="fw-bold text-dark small">Kesehatan maintenance</div>
-				<small class="text-muted">24 peralatan</small>
+				<small class="text-muted">{{ $totalKomponen }} peralatan</small>
 			</div>
 			<div class="col-md-6">
 				<div class="progress" style="height: 8px; background-color: transparent;">
-					<div class="progress-bar bg-success rounded-pill me-1" style="width: 75%"></div>
-					<div class="progress-bar bg-warning rounded-pill me-1" style="width: 17%"></div>
-					<div class="progress-bar bg-danger rounded-pill" style="width: 8%"></div>
+					<div class="progress-bar bg-success rounded-pill me-1" style="width: {{ $persenNormal }}%"></div>
+					<div class="progress-bar bg-warning rounded-pill me-1" style="width: {{ $persenMendekati }}%"></div>
+					<div class="progress-bar bg-danger rounded-pill" style="width: {{ $persenTerlambat }}%"></div>
 				</div>
 			</div>
 			<div class="col-md-3 text-md-end small fw-semibold">
-				<span class="text-success me-2">● Normal 18</span>
-				<span class="text-warning me-2">● Segera 4</span>
-				<span class="text-danger">● Terlambat 2</span>
+				<span class="text-success me-2">● Normal {{ $normal }}</span>
+				<span class="text-warning me-2">● Segera {{ $mendekati }}</span>
+				<span class="text-danger">● Terlambat {{ $terlambat }}</span>
 			</div>
 		</div>
 	</div>
@@ -122,17 +124,17 @@
 		<h5 class="fw-bold text-dark mb-0">Monitoring mesin bubut</h5>
 		<span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 10px;">KHUSUS MESIN BUBUT IoT</span>
 	</div>
-	<a href="#" class="text-primary fw-semibold small text-decoration-none">Buka monitoring lengkap →</a>
+	<a href="{{ url('/sensor') }}" class="text-primary fw-semibold small text-decoration-none">Buka monitoring lengkap →</a>
 </div>
 
 <div class="alert bg-primary-subtle border-0 rounded-3 d-flex flex-wrap justify-content-between align-items-center py-2 px-3 mb-3">
 	<div>
-		<strong class="text-dark">MB-001 / Mesin Bubut 01</strong>
-		<span class="text-muted small ms-2">Krisbow KW15-604 • Area Produksi A</span>
+		<strong class="text-dark">{{ ($mesin ?? $mesinUtama)?->kode ?? 'MB-001' }} / {{ ($mesin ?? $mesinUtama)?->nama ?? 'Mesin Bubut 01' }}</strong>
+		<span class="text-muted small ms-2">{{ ($mesin ?? $mesinUtama)?->merk ?? 'Krisbow KW15-604' }} • {{ ($mesin ?? $mesinUtama)?->lokasi ?? 'Area Produksi A' }}</span>
 	</div>
 	<div class="small">
-		<span class="text-success fw-bold me-3">● Aktif</span>
-		<span class="text-muted">Diperbarui 3 detik lalu</span>
+		<span id="badge-status" class="text-success fw-bold me-3">● Aktif</span>
+		<span id="waktu-update" class="text-muted">Menunggu data sensor...</span>
 	</div>
 </div>
 
@@ -153,7 +155,7 @@
 			<div class="card-body">
 				<small class="text-muted d-block">Suhu mesin</small>
 				<h3 id="val-suhu" class="fw-bold text-primary my-2">42,5 °C</h3>
-				<small id="sub-suhu" class="text-muted">Termokopel • Normal</small>
+				<small id="sub-suhu" class="text-muted">Termokopel Type-K • Normal</small>
 			</div>
 		</div>
 	</div>
@@ -161,9 +163,9 @@
 	<div class="col-6 col-md-4 col-xl-2">
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
-				<small class="text-muted d-block">Kecepatan sudut</small>
-				<h3 id="val-kecepatan" class="fw-bold text-primary my-2">120 °/s</h3>
-				<small id="sub-kecepatan" class="text-muted">Giroskop • Stabil</small>
+				<small class="text-muted d-block">Getaran</small>
+				<h3 id="val-kecepatan" class="fw-bold text-primary my-2">0,360 g</h3>
+				<small id="sub-kecepatan" class="text-muted">ADXL345 • Stabil</small>
 			</div>
 		</div>
 	</div>
@@ -173,7 +175,7 @@
 			<div class="card-body">
 				<small class="text-muted d-block">Sinyal suara relatif</small>
 				<h3 id="val-suara" class="fw-bold text-primary my-2">1.850 ADC</h3>
-				<small id="sub-suara" class="text-muted">GY-MAX4466</small>
+				<small id="sub-suara" class="text-muted">INMP441</small>
 			</div>
 		</div>
 	</div>
@@ -204,8 +206,8 @@
 	<div class="card-body">
 		<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
 			<div>
-				<h5 id="judul-tren-sensor" class="fw-bold text-dark mb-0">Tren sensor • Mesin Bubut 01 • 1 jam</h5>
-				<small id="sub-tren-sensor" class="text-muted">Satuan sensor ditampilkan terpisah</small>
+				<h5 id="judul-tren-sensor" class="fw-bold text-dark mb-0">Tren sensor • {{ ($mesin ?? $mesinUtama)?->nama ?? 'Mesin Bubut 01' }} • 1 jam</h5>
+				<small id="sub-tren-sensor" class="text-muted">Termokopel Type-K • ADXL345 • INMP441</small>
 			</div>
 			<div id="filter-rentang-tren" class="btn-group btn-group-sm" role="group">
 				<button type="button" id="btn-rentang-1j" data-rentang="1h" class="btn btn-primary">1 jam</button>
@@ -218,7 +220,7 @@
 		<div class="row g-4">
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
-					<small class="text-muted fw-semibold">Suhu (°C)</small>
+					<small class="text-muted fw-semibold">Suhu • Type-K (°C)</small>
 					<small id="tren-val-suhu" class="text-primary fw-bold">42,5</small>
 				</div>
 				<div style="height: 160px;">
@@ -228,8 +230,8 @@
 
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
-					<small class="text-muted fw-semibold">Kecepatan sudut (°/s)</small>
-					<small id="tren-val-kecepatan" class="text-success fw-bold">120</small>
+					<small class="text-muted fw-semibold">Getaran • ADXL345 (g)</small>
+					<small id="tren-val-kecepatan" class="text-success fw-bold">0,360</small>
 				</div>
 				<div style="height: 160px;">
 					<canvas id="chartKecepatan"></canvas>
@@ -238,7 +240,7 @@
 
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
-					<small class="text-muted fw-semibold">Amplitudo suara (ADC)</small>
+					<small class="text-muted fw-semibold">Suara • INMP441 (ADC)</small>
 					<small id="tren-val-suara" class="fw-bold" style="color: #7C3AED;">1.850</small>
 				</div>
 				<div style="height: 160px;">
@@ -250,7 +252,6 @@
 </div>
 @endsection
 
-@push('scripts')
 @push('scripts')
 <script>
 	document.addEventListener("DOMContentLoaded", function() {
@@ -293,7 +294,7 @@
 			options: commonOptions
 		});
 
-		const mesinId = {{ $mesin->id ?? 1 }};
+		const mesinId = {{ ($mesin ?? $mesinUtama)?->id ?? 1 }};
 		let lastDataId = null;
 
 		const setText = (id, text) => {
@@ -334,7 +335,6 @@
 					const harianJam = parseFloat(r.harian_berbobot ?? 0);
 					const mingguanJam = parseFloat(r.mingguan_berbobot ?? 0);
 
-					// Update kartu & badge (aman walau elemen opsional tidak ada)
 					setText('badge-status', `● ${statusLabel}`);
 					setText('waktu-update', 'Live • Baru saja');
 					setText('val-status', statusLabel);
@@ -342,18 +342,20 @@
 					setText('val-beban', d.beban ? `Beban: ${d.beban} (${d.bobot}x)` : 'Beban: -');
 
 					setText('val-suhu', `${suhu.toFixed(1).replace('.', ',')} °C`);
-					setText('val-kecepatan', `${getaran.toFixed(3)} g`);
+					setText('val-kecepatan', `${getaran.toFixed(3).replace('.', ',')} g`);
 					setText('val-suara', `${Math.round(suara).toLocaleString('id-ID')} ADC`);
 
+					setText('sub-suhu', suhu > 75 ? 'Termokopel Type-K • Suhu tinggi' : 'Termokopel Type-K • Normal');
+					setText('sub-kecepatan', getaran > 0.5 ? 'ADXL345 • Getaran tinggi' : 'ADXL345 • Stabil');
+					setText('sub-suara', 'INMP441');
+
 					setText('tren-val-suhu', suhu.toFixed(1).replace('.', ','));
-					setText('tren-val-kecepatan', getaran.toFixed(3));
+					setText('tren-val-kecepatan', getaran.toFixed(3).replace('.', ','));
 					setText('tren-val-suara', Math.round(suara).toLocaleString('id-ID'));
 
-					// Rekap jam kerja berbobot
 					setText('val-jam-operasi', `${totalJam.toFixed(2).replace('.', ',')} jam`);
 					setText('sub-jam-operasi', `Hari ini: ${harianJam.toFixed(2)}j • Minggu: ${mingguanJam.toFixed(2)}j`);
 
-					// Dorong titik baru ke grafik hanya jika ada data sensor baru
 					if (d.id !== lastDataId) {
 						lastDataId = d.id;
 						const jamMenit = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });

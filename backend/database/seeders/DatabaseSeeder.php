@@ -10,11 +10,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Utama Owner (Jaenal Arafat)
+        // 1. Akun Utama Owner
         User::updateOrCreate(
-            ['email' => 'jaenal@gmail.com'],
+            ['email' => 'owner@gmail.com'],
             [
-                'name'     => 'Jaenal',
+                'name'     => 'owner',
                 'password' => Hash::make('123456'),
                 'role'     => 'owner',
             ]
