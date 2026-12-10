@@ -17,8 +17,9 @@ use App\Http\Controllers\Api\LaporanController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
-// Endpoint khusus perangkat IoT (ESP32)
+// Endpoint khusus perangkat IoT (ESP32) & Live Polling Dashboard Web
 Route::post('/sensor-data', [SensorController::class, 'store']);
+Route::get('/sensor/terkini/{mesin}', [SensorController::class, 'terkini']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());

@@ -36,7 +36,7 @@
 	</div>
 	<div>
 		<span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-3 fw-semibold">
-			01–20 Nov 2026
+			{{ now()->format('d M Y') }}
 		</span>
 	</div>
 </div>
@@ -237,33 +237,32 @@
 	</div>
 
 	<div class="col-6 col-md-4 col-xl-2">
-	@php
-		$statusAi = $analisisAi['status'] ?? 'Normal';
-		[$warnaAi, $borderAi, $badgeBgAi] = match ($statusAi) {
-			'Kritis'  => ['text-danger', 'border border-danger-subtle', 'bg-danger-subtle text-danger'],
-			'Waspada' => ['text-warning', 'border border-warning-subtle', 'bg-warning-subtle text-warning'],
-			default   => ['text-success', 'border-0', 'bg-light text-secondary'],
-		};
-	@endphp
-	<a href="{{ route('analisis-ai.index') }}" class="text-decoration-none d-block h-100">
-		<div class="card shadow-sm rounded-3 h-100 mb-0 {{ $borderAi }}">
-			<div class="card-body">
-				<div class="d-flex justify-content-between align-items-center gap-1">
-					<small class="text-muted fw-medium">Analisis AI</small>
-					<span class="badge {{ $badgeBgAi }} rounded-pill px-2 py-1" style="font-size: 10px;">
-						Detail &rarr;
-					</span>
+		@php
+			$statusAi = $analisisAi['status'] ?? 'Normal';
+			[$warnaAi, $borderAi, $badgeBgAi] = match ($statusAi) {
+				'Kritis'  => ['text-danger', 'border border-danger-subtle', 'bg-danger-subtle text-danger'],
+				'Waspada' => ['text-warning', 'border border-warning-subtle', 'bg-warning-subtle text-warning'],
+				default   => ['text-success', 'border-0', 'bg-light text-secondary'],
+			};
+		@endphp
+		<a href="{{ route('analisis-ai.index') }}" class="text-decoration-none d-block h-100">
+			<div class="card shadow-sm rounded-3 h-100 mb-0 {{ $borderAi }}">
+				<div class="card-body">
+					<div class="d-flex justify-content-between align-items-center gap-1">
+						<small class="text-muted fw-medium">Analisis AI</small>
+						<span class="badge {{ $badgeBgAi }} rounded-pill px-2 py-1" style="font-size: 10px;">
+							Detail →
+						</span>
+					</div>
+					<h3 id="val-ai" class="fw-bold {{ $warnaAi }} my-2">{{ $statusAi }}</h3>
+					<small id="sub-ai" class="text-muted d-block">
+						{{ \Illuminate\Support\Str::limit($analisisAi['ringkasan'] ?? 'Tidak ada pola anomali', 42) }}
+					</small>
 				</div>
-				<h3 id="val-ai" class="fw-bold {{ $warnaAi }} my-2">{{ $statusAi }}</h3>
-				<small id="sub-ai" class="text-muted d-block">
-					{{ \Illuminate\Support\Str::limit($analisisAi['ringkasan'] ?? 'Tidak ada pola anomali', 42) }}
-				</small>
 			</div>
-		</div>
-	</a>
+		</a>
+	</div>
 </div>
-</div>
-
 
 <!-- GRAFIK TREN SENSOR -->
 <div class="card border-0 shadow-sm rounded-3">
@@ -325,12 +324,11 @@
 @push('scripts')
 <script>
 	document.addEventListener("DOMContentLoaded", function() {
-		const labels = ['08.00', '', '', '', '', '08.30', '', '', '', '', '09.00'];
 		const commonOptions = {
 			responsive: true,
 			maintainAspectRatio: false,
 			plugins: { legend: { display: false } },
-			elements: { point: { radius: 0 }, line: { tension: 0.3, borderWidth: 2 } },
+			elements: { point: { radius: 2 }, line: { tension: 0.3, borderWidth: 2 } },
 			scales: {
 				x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
 				y: { border: { display: false }, ticks: { display: false }, grid: { color: '#f1f5f9' } }
@@ -340,8 +338,8 @@
 		const chartSuhu = new Chart(document.getElementById('chartSuhu'), {
 			type: 'line',
 			data: {
-				labels: [...labels],
-				datasets: [{ data: [34, 35.5, 35, 37, 36.2, 38.5, 37.8, 39.2, 41, 40.5, 42.5], borderColor: '#1D63ED' }]
+				labels: [],
+				datasets: [{ data: [], borderColor: '#1D63ED' }]
 			},
 			options: commonOptions
 		});
@@ -349,8 +347,8 @@
 		const chartKecepatan = new Chart(document.getElementById('chartKecepatan'), {
 			type: 'line',
 			data: {
-				labels: [...labels],
-				datasets: [{ data: [0.12, 0.15, 0.18, 0.25, 0.30, 0.28, 0.35, 0.32, 0.40, 0.38, 0.36], borderColor: '#10B981' }]
+				labels: [],
+				datasets: [{ data: [], borderColor: '#10B981' }]
 			},
 			options: commonOptions
 		});
@@ -358,8 +356,8 @@
 		const chartSuara = new Chart(document.getElementById('chartSuara'), {
 			type: 'line',
 			data: {
-				labels: [...labels],
-				datasets: [{ data: [1400, 1750, 1300, 2100, 1500, 1200, 1800, 1450, 1650, 1900, 1850], borderColor: '#7C3AED' }]
+				labels: [],
+				datasets: [{ data: [], borderColor: '#7C3AED' }]
 			},
 			options: commonOptions
 		});

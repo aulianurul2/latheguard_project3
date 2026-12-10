@@ -10,7 +10,7 @@ class MesinController extends Controller
 {
     public function index()
     {
-        $mesins = Mesin::all();
+        $mesins = Mesin::with('sensorTerkini')->get();
 
         return response()->json([
             'status' => 'success',
@@ -40,7 +40,7 @@ class MesinController extends Controller
 
     public function show(string $id)
     {
-        $mesin = Mesin::findOrFail($id);
+        $mesin = Mesin::with('sensorTerkini')->findOrFail($id);
 
         return response()->json([
             'status' => 'success',

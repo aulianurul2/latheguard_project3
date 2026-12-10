@@ -12,12 +12,22 @@ class BerandaScreen extends StatefulWidget {
 }
 
 class _BerandaScreenState extends State<BerandaScreen> {
+  late final DashboardProvider _dashboardProvider;
+
   @override
   void initState() {
     super.initState();
+    _dashboardProvider = context.read<DashboardProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DashboardProvider>().loadDashboardData();
+      _dashboardProvider.loadDashboardData();
+      _dashboardProvider.startPolling();
     });
+  }
+
+  @override
+  void dispose() {
+    _dashboardProvider.stopPolling();
+    super.dispose();
   }
 
   Color _statusColor(String status) {
@@ -88,31 +98,6 @@ class _BerandaScreenState extends State<BerandaScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  if (dashboard.isUsingDummy)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.amber.shade300),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.info_outline,
-                              size: 18, color: Colors.amber),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Mode Preview: Menampilkan data simulasi SRS (menunggu API /mesins diisi).',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
                   // 1. Ringkasan Tugas Perawatan (Jatuh Tempo & Terlambat)
                   Row(
                     children: [

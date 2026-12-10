@@ -11,7 +11,14 @@ class MesinModel {
   final String? jadwalTerdekat;
   final String? namaTugasTerdekat;
   final String terakhirUpdate;
+@override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MesinModel && other.id == id;
+  }
 
+  @override
+  int get hashCode => id.hashCode;
   MesinModel({
     required this.id,
     required this.namaMesin,
@@ -25,6 +32,7 @@ class MesinModel {
     this.jadwalTerdekat,
     this.namaTugasTerdekat,
     required this.terakhirUpdate,
+    
   });
 
   static int _toInt(dynamic value, {int fallback = 0}) {
@@ -74,12 +82,16 @@ class MesinModel {
         json['suhu_terkini'] ?? json['suhu'] ?? sensor['suhu'],
       ),
       getaranTerkini: _toDouble(
-        json['getaran_terkini'] ?? json['getaran'] ?? sensor['getaran'],
+        json['getaran_terkini'] ??
+            json['getaran'] ??
+            sensor['getaran'] ??
+            sensor['getaran_rms'],
       ),
       jadwalTerdekat: json['jadwal_terdekat']?.toString(),
       namaTugasTerdekat: json['nama_tugas_terdekat']?.toString(),
       terakhirUpdate: (json['terakhir_update'] ??
               sensor['waktu'] ??
+              sensor['created_at'] ??
               json['updated_at'] ??
               'Baru saja')
           .toString(),

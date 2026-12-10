@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DataSensor;
 use App\Models\Komponen;
 use App\Models\Mesin;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
