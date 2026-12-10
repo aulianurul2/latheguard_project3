@@ -44,18 +44,18 @@ class Mesin extends Model
 
     public function jadwalServisBerikutnya(): ?Carbon
     {
-        if ($this->isSensorOtomatis() \vert{}\vert{} empty($this->interval_servis_hari)) {
+        if ($this->isSensorOtomatis() || empty($this->interval_servis_hari)) {
             return null;
         }
 
-        $dasarTanggal =$this->terakhir_servis_at
-            ?? ($this->tanggal_pasang ? Carbon::parse($this->tanggal_pasang) :$this->created_at);
+        $dasarTanggal = $this->terakhir_servis_at
+            ?? ($this->tanggal_pasang ? Carbon::parse($this->tanggal_pasang) : $this->created_at);
 
         if (!$dasarTanggal) {
             return null;
         }
 
-        return Carbon::parse($dasarTanggal)->addDays((int)$this->interval_servis_hari);
+        return Carbon::parse($dasarTanggal)->addDays((int) $this->interval_servis_hari);
     }
 
     public function sensorTerkini()
