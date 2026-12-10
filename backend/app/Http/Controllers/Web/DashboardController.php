@@ -8,6 +8,7 @@ use App\Models\Kategori;
 use App\Models\Komponen;
 use App\Models\Mesin;
 use Illuminate\Support\Facades\Schema;
+use App\Services\GeminiAnalisisService;
 
 class DashboardController extends Controller
 {
@@ -48,15 +49,41 @@ class DashboardController extends Controller
         $totalMesin     = Mesin::count();
         $mesinAktif     = $totalMesin;
 
-        $mesinUtama     = Mesin::orderBy('id')->first();
-        $sensorTerakhir = $mesinUtama
-            ? DataSensor::where('mesin_id', $mesinUtama->id)->orderByDesc('waktu')->orderByDesc('id')->first()
-            : null;
+        $mesinUtama = Mesin::where('mode_pemantauan', 'iot')
+            ->orderByDesc('updated_at')
+            ->orderBy('id')
+            ->first()
+            ?? Mesin::orderBy('id')->first();
+
+        $riwayatSensor = $mesinUtama
+            ? DataSensor::where('mesin_id', $mesinUtama->id)
+                ->orderByDesc('waktu')
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get()
+                ->reverse()
+                ->values()
+            : collect();
+
+        $sensorTerakhir = $riwayatSensor->last();
+
+        $rataSensor = [
+            'suhu'    => $riwayatSensor->isNotEmpty() ? round((float) $riwayatSensor->avg('suhu'), 1) : null,
+            'getaran' => $riwayatSensor->isNotEmpty() ? round((float) $riwayatSensor->avg('getaran_rms'), 3) : null,
+            'suara'   => $riwayatSensor->isNotEmpty() ? round((float) $riwayatSensor->avg('suara'), 1) : null,
+        ];
 
         $persenNormal    = $totalKomponen > 0 ? round(($normal / $totalKomponen) * 100) : 0;
         $persenMendekati = $totalKomponen > 0 ? round(($mendekati / $totalKomponen) * 100) : 0;
         $persenTerlambat = $totalKomponen > 0 ? round(($terlambat / $totalKomponen) * 100) : 0;
 
+        $analisisAi = app(GeminiAnalisisService::class)->analisisMesin(
+            $mesinUtama,
+            $sensorTerakhir,
+            $rataSensor,
+            $riwayatSensor
+        );
+        
         return view('dashboard', compact(
             'totalKomponen',
             'normal',
@@ -68,9 +95,13 @@ class DashboardController extends Controller
             'mesinAktif',
             'mesinUtama',
             'sensorTerakhir',
+            'riwayatSensor',
+            'rataSensor',
             'persenNormal',
             'persenMendekati',
-            'persenTerlambat'
+            'persenTerlambat',
+            'analisisAi'
+
         ));
     }
 }

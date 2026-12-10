@@ -86,6 +86,17 @@
 			width: 14px !important;
 			height: 14px !important;
 		}
+		.alert.alert-dismissible {
+			position: relative;
+			padding-right: 3rem;
+		}
+		.alert.alert-dismissible .btn-close {
+			position: absolute;
+			top: 50%;
+			right: 1rem;
+			transform: translateY(-50%);
+			padding: 0.5rem;
+		}
 			</style>
 
 	@stack('styles')
@@ -266,25 +277,33 @@
 						</li>
 
 						<!-- Profil User -->
-						<li class="nav-item dropdown">
-							<a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
-								<img src="{{ asset('adminkit/img/avatars/avatar.jpg') }}" class="avatar img-fluid rounded-circle me-2" alt="Admin" />
-								<div class="text-start d-none d-sm-inline-block">
-									<div class="text-dark fw-semibold lh-1">{{ Auth::user()->name ?? 'Owner' }}</div>
-									<small class="text-muted text-capitalize" style="font-size: 11px;">{{ Auth::user()->role ?? 'Administrator' }}</small>
-								</div>
-							</a>
-							<div class="dropdown-menu dropdown-menu-end">
-								<a class="dropdown-item" href="{{ url('/pengaturan') }}"><i class="align-middle me-1" data-lucide="settings"></i> Pengaturan</a>
-								<div class="dropdown-divider"></div>
+						<div class="dropdown">
+						<a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+							<span class="d-inline-flex align-items-center justify-content-center rounded-circle me-2"
+								style="width: 36px; height: 36px; background-color: rgba(48, 185, 212, 0.14); color: #30b9d4; flex-shrink: 0;">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.866 0-7 2.239-7 5v1h14v-1c0-2.761-3.134-5-7-5z"/>
+								</svg>
+							</span>
+							<div class="text-start lh-sm">
+								<div class="fw-semibold text-dark">{{ Auth::user()->name ?? 'owner' }}</div>
+								<small class="text-muted text-capitalize">{{ Auth::user()->role ?? 'owner' }}</small>
+							</div>
+						</a>
+
+						<ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+							<li>
+								<a class="dropdown-item" href="{{ route('pengaturan.index') }}">Pengaturan</a>
+							</li>
+							<li><hr class="dropdown-divider"></li>
+							<li>
 								<form action="{{ route('logout') }}" method="POST">
 									@csrf
 									<button type="submit" class="dropdown-item text-danger">Keluar</button>
 								</form>
-							</div>
-						</li>
-					</ul>
-				</div>
+							</li>
+						</ul>
+					</div>
 			</nav>
 
 			<!-- KONTEN UTAMA -->

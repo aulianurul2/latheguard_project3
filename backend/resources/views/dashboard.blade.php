@@ -3,6 +3,31 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@php
+	$mesinAktifSensor = $mesin ?? $mesinUtama;
+	$punyaSensorAktif = $mesinAktifSensor && (($mesinAktifSensor->mode_pemantauan ?? null) === 'iot');
+
+	$suhuTerakhir    = data_get($sensorTerakhir, 'suhu');
+	$getaranTerakhir = data_get($sensorTerakhir, 'getaran_rms');
+	$suaraTerakhir   = data_get($sensorTerakhir, 'suara');
+	$statusSensor    = data_get($sensorTerakhir, 'status');
+	$bebanSensor     = data_get($sensorTerakhir, 'beban');
+	$waktuSensor     = data_get($sensorTerakhir, 'waktu') ?? data_get($sensorTerakhir, 'created_at');
+
+	$suhuRata    = data_get($rataSensor, 'suhu');
+	$getaranRata = data_get($rataSensor, 'getaran');
+	$suaraRata   = data_get($rataSensor, 'suara');
+
+	$jamOperasi = (float) data_get($mesinAktifSensor, 'total_jam_berbobot', 0);
+
+	$labelStatus = match ($statusSensor) {
+		'idle'    => 'Idle',
+		'off'     => 'Mati',
+		'active'  => 'Aktif',
+		default   => $sensorTerakhir ? 'Aktif' : 'Siaga',
+	};
+@endphp
+
 <div class="d-flex justify-content-between align-items-end mb-4">
 	<div>
 		<span class="text-primary fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px;">GAMBARAN UMUM</span>
@@ -22,7 +47,7 @@
 		<h5 class="fw-bold text-dark mb-0">Ringkasan peralatan bengkel</h5>
 		<small class="text-muted">Seluruh peralatan • Data maintenance dicatat manual</small>
 	</div>
-	<a href="#" class="text-primary fw-semibold small text-decoration-none">Lihat semua peralatan →</a>
+	<a href="{{ url('/peralatan') }}" class="text-primary fw-semibold small text-decoration-none">Lihat semua peralatan →</a>
 </div>
 
 <div class="row g-3 mb-3">
@@ -87,8 +112,10 @@
 					<span class="text-muted small fw-medium">Mesin bubut IoT</span>
 					<span class="bg-primary rounded-pill" style="width: 4px; height: 14px;"></span>
 				</div>
-				<h2 class="fw-bold text-primary my-2">{{ $mesinAktif ?? 0 }} / {{ $totalMesin ?? 0 }}</h2>
-				<small class="text-muted">Perangkat terhubung</small>
+				<h2 class="fw-bold text-primary my-2">{{ $punyaSensorAktif ? '1 / 1' : '0 / 1' }}</h2>
+				<small class="text-muted">
+					{{ $punyaSensorAktif ? ($mesinAktifSensor->nama ?? 'Mesin aktif sensor') : 'Belum ada mesin sensor' }}
+				</small>
 			</div>
 		</div>
 	</div>
@@ -122,30 +149,35 @@
 <div class="d-flex justify-content-between align-items-center mb-2">
 	<div class="d-flex align-items-center gap-2">
 		<h5 class="fw-bold text-dark mb-0">Monitoring mesin bubut</h5>
-		<span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 10px;">KHUSUS MESIN BUBUT IoT</span>
+		<span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 10px;">
+			{{ $punyaSensorAktif ? 'SENSOR OTOMATIS AKTIF' : 'KHUSUS MESIN BUBUT IoT' }}
+		</span>
 	</div>
 	<a href="{{ url('/sensor') }}" class="text-primary fw-semibold small text-decoration-none">Buka monitoring lengkap →</a>
 </div>
 
 <div class="alert bg-primary-subtle border-0 rounded-3 d-flex flex-wrap justify-content-between align-items-center py-2 px-3 mb-3">
 	<div>
-		<strong class="text-dark">{{ ($mesin ?? $mesinUtama)?->kode ?? 'MB-001' }} / {{ ($mesin ?? $mesinUtama)?->nama ?? 'Mesin Bubut 01' }}</strong>
-		<span class="text-muted small ms-2">{{ ($mesin ?? $mesinUtama)?->merk ?? 'Krisbow KW15-604' }} • {{ ($mesin ?? $mesinUtama)?->lokasi ?? 'Area Produksi A' }}</span>
+		<strong class="text-dark">{{ $mesinAktifSensor->kode ?? 'MB-001' }} / {{ $mesinAktifSensor->nama ?? 'Mesin Bubut 01' }}</strong>
 	</div>
 	<div class="small">
-		<span id="badge-status" class="text-success fw-bold me-3">● Aktif</span>
-		<span id="waktu-update" class="text-muted">Menunggu data sensor...</span>
+		<span id="badge-status" class="text-success fw-bold me-3">● {{ $labelStatus }}</span>
+		<span id="waktu-update" class="text-muted">
+			{{ $waktuSensor ? 'Update terakhir: ' . \Carbon\Carbon::parse($waktuSensor)->format('d/m/Y H:i:s') : 'Menunggu data sensor...' }}
+		</span>
 	</div>
 </div>
 
-<!-- KARTU DATA SENSOR REALTIME -->
+<!-- KARTU DATA SENSOR REALTIME (BACAAN TERAKHIR + SUB-TEKS RATA-RATA) -->
 <div class="row g-3 mb-4">
 	<div class="col-6 col-md-4 col-xl-2">
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
 				<small class="text-muted d-block">Status operasional</small>
-				<h3 id="val-status" class="fw-bold text-success my-2">Aktif</h3>
-				<small id="sub-status" class="text-muted">Berputar stabil</small>
+				<h3 id="val-status" class="fw-bold text-success my-2">{{ $labelStatus }}</h3>
+				<small id="sub-status" class="text-muted">
+					Beban: {{ $bebanSensor ? ucfirst($bebanSensor) : 'Menunggu data' }}
+				</small>
 			</div>
 		</div>
 	</div>
@@ -154,8 +186,12 @@
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
 				<small class="text-muted d-block">Suhu mesin</small>
-				<h3 id="val-suhu" class="fw-bold text-primary my-2">42,5 °C</h3>
-				<small id="sub-suhu" class="text-muted">Termokopel Type-K • Normal</small>
+				<h3 id="val-suhu" class="fw-bold text-primary my-2">
+					{{ !is_null($suhuTerakhir) ? number_format((float) $suhuTerakhir, 1, ',', '.') . ' °C' : '42,5 °C' }}
+				</h3>
+				<small id="sub-suhu" class="text-muted">
+					{{ !is_null($suhuRata) ? 'Rata-rata: ' . number_format((float) $suhuRata, 1, ',', '.') . ' °C' : 'Termokopel Type-K' }}
+				</small>
 			</div>
 		</div>
 	</div>
@@ -164,8 +200,12 @@
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
 				<small class="text-muted d-block">Getaran</small>
-				<h3 id="val-kecepatan" class="fw-bold text-primary my-2">0,360 g</h3>
-				<small id="sub-kecepatan" class="text-muted">ADXL345 • Stabil</small>
+				<h3 id="val-kecepatan" class="fw-bold text-primary my-2">
+					{{ !is_null($getaranTerakhir) ? number_format((float) $getaranTerakhir, 2, ',', '.') . ' RMS' : '0,360 g' }}
+				</h3>
+				<small id="sub-kecepatan" class="text-muted">
+					{{ !is_null($getaranRata) ? 'Rata-rata: ' . number_format((float) $getaranRata, 2, ',', '.') . ' RMS' : 'ADXL345' }}
+				</small>
 			</div>
 		</div>
 	</div>
@@ -174,8 +214,12 @@
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
 				<small class="text-muted d-block">Sinyal suara relatif</small>
-				<h3 id="val-suara" class="fw-bold text-primary my-2">1.850 ADC</h3>
-				<small id="sub-suara" class="text-muted">INMP441</small>
+				<h3 id="val-suara" class="fw-bold text-primary my-2">
+					{{ !is_null($suaraTerakhir) ? number_format((float) $suaraTerakhir, 1, ',', '.') : '1.850 ADC' }}
+				</h3>
+				<small id="sub-suara" class="text-muted">
+					{{ !is_null($suaraRata) ? 'Rata-rata: ' . number_format((float) $suaraRata, 1, ',', '.') : 'INMP441' }}
+				</small>
 			</div>
 		</div>
 	</div>
@@ -184,29 +228,49 @@
 		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
 			<div class="card-body">
 				<small class="text-muted d-block">Estimasi jam operasi</small>
-				<h3 id="val-jam-operasi" class="fw-bold text-dark my-2">37,5 jam</h3>
-				<small id="sub-jam-operasi" class="text-muted">Berdasarkan aktivitas</small>
+				<h3 id="val-jam-operasi" class="fw-bold text-dark my-2">
+					{{ number_format($jamOperasi, 1, ',', '.') }} jam
+				</h3>
+				<small id="sub-jam-operasi" class="text-muted">Total jam berbobot</small>
 			</div>
 		</div>
 	</div>
 
 	<div class="col-6 col-md-4 col-xl-2">
-		<div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
+	@php
+		$statusAi = $analisisAi['status'] ?? 'Normal';
+		[$warnaAi, $borderAi, $badgeBgAi] = match ($statusAi) {
+			'Kritis'  => ['text-danger', 'border border-danger-subtle', 'bg-danger-subtle text-danger'],
+			'Waspada' => ['text-warning', 'border border-warning-subtle', 'bg-warning-subtle text-warning'],
+			default   => ['text-success', 'border-0', 'bg-light text-secondary'],
+		};
+	@endphp
+	<a href="{{ route('analisis-ai.index') }}" class="text-decoration-none d-block h-100">
+		<div class="card shadow-sm rounded-3 h-100 mb-0 {{ $borderAi }}">
 			<div class="card-body">
-				<small class="text-muted d-block">Analisis AI</small>
-				<h3 id="val-ai" class="fw-bold text-success my-2">Normal</h3>
-				<small id="sub-ai" class="text-muted">Tidak ada pola anomali</small>
+				<div class="d-flex justify-content-between align-items-center gap-1">
+					<small class="text-muted fw-medium">Analisis AI</small>
+					<span class="badge {{ $badgeBgAi }} rounded-pill px-2 py-1" style="font-size: 10px;">
+						Detail &rarr;
+					</span>
+				</div>
+				<h3 id="val-ai" class="fw-bold {{ $warnaAi }} my-2">{{ $statusAi }}</h3>
+				<small id="sub-ai" class="text-muted d-block">
+					{{ \Illuminate\Support\Str::limit($analisisAi['ringkasan'] ?? 'Tidak ada pola anomali', 42) }}
+				</small>
 			</div>
 		</div>
-	</div>
+	</a>
 </div>
+</div>
+
 
 <!-- GRAFIK TREN SENSOR -->
 <div class="card border-0 shadow-sm rounded-3">
 	<div class="card-body">
 		<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
 			<div>
-				<h5 id="judul-tren-sensor" class="fw-bold text-dark mb-0">Tren sensor • {{ ($mesin ?? $mesinUtama)?->nama ?? 'Mesin Bubut 01' }} • 1 jam</h5>
+				<h5 id="judul-tren-sensor" class="fw-bold text-dark mb-0">Tren sensor • {{ $mesinAktifSensor->nama ?? 'Mesin Bubut 01' }} • 1 jam</h5>
 				<small id="sub-tren-sensor" class="text-muted">Termokopel Type-K • ADXL345 • INMP441</small>
 			</div>
 			<div id="filter-rentang-tren" class="btn-group btn-group-sm" role="group">
@@ -221,7 +285,9 @@
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
 					<small class="text-muted fw-semibold">Suhu • Type-K (°C)</small>
-					<small id="tren-val-suhu" class="text-primary fw-bold">42,5</small>
+					<small id="tren-val-suhu" class="text-primary fw-bold">
+						{{ !is_null($suhuRata) ? 'Avg ' . number_format((float) $suhuRata, 1, ',', '.') : '42,5' }}
+					</small>
 				</div>
 				<div style="height: 160px;">
 					<canvas id="chartSuhu"></canvas>
@@ -231,7 +297,9 @@
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
 					<small class="text-muted fw-semibold">Getaran • ADXL345 (g)</small>
-					<small id="tren-val-kecepatan" class="text-success fw-bold">0,360</small>
+					<small id="tren-val-kecepatan" class="text-success fw-bold">
+						{{ !is_null($getaranRata) ? 'Avg ' . number_format((float) $getaranRata, 2, ',', '.') : '0,360' }}
+					</small>
 				</div>
 				<div style="height: 160px;">
 					<canvas id="chartKecepatan"></canvas>
@@ -241,7 +309,9 @@
 			<div class="col-md-4">
 				<div class="d-flex justify-content-between mb-2">
 					<small class="text-muted fw-semibold">Suara • INMP441 (ADC)</small>
-					<small id="tren-val-suara" class="fw-bold" style="color: #7C3AED;">1.850</small>
+					<small id="tren-val-suara" class="fw-bold" style="color: #7C3AED;">
+						{{ !is_null($suaraRata) ? 'Avg ' . number_format((float) $suaraRata, 1, ',', '.') : '1.850' }}
+					</small>
 				</div>
 				<div style="height: 160px;">
 					<canvas id="chartSuara"></canvas>

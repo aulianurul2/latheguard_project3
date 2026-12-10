@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class SimulasiSensorBubut extends Command
 {
-    protected $signature = 'iot:simulasi {mesin_id=1} {--mode=random : off, idle, ringan, sedang, berat, random}';
+    protected $signature = 'iot:simulasi {mesin_id=12} {--mode=random : off, idle, ringan, sedang, berat, random}';
     protected $description = 'Simulasi kirim data sensor ke SensorController';
 
     public function handle(SensorController $controller)

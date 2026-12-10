@@ -9,12 +9,15 @@ use App\Http\Controllers\Web\MaintenanceWebController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LaporanWebController;
 use App\Http\Controllers\Web\MesinWebController;
+use App\Http\Controllers\Web\AnalisisAiWebController;
+use App\Http\Controllers\Web\PengaturanWebController;
 
 Route::get('/', fn () => redirect('/dashboard'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthWebController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthWebController::class, 'login']);
+    
 });
 
 Route::middleware(['auth', 'role:owner'])->group(function () {
@@ -41,4 +44,13 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
     Route::post('/peralatan', [MesinWebController::class, 'store'])->name('mesins.store');
     Route::put('/peralatan/{mesin}', [MesinWebController::class, 'update'])->name('mesins.update');
     Route::delete('/peralatan/{mesin}', [MesinWebController::class, 'destroy'])->name('mesins.destroy');
+
+    Route::get('/analisis-ai', [AnalisisAiWebController::class, 'index'])->name('analisis-ai.index');
+
+    Route::get('/pengaturan', [PengaturanWebController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/bengkel', [PengaturanWebController::class, 'updateProfilBengkel'])->name('pengaturan.bengkel.update');
+    Route::put('/pengaturan/akun', [PengaturanWebController::class, 'updateAkunSaya'])->name('pengaturan.akun.update');
+    Route::post('/pengaturan/pengguna', [PengaturanWebController::class, 'simpanPengguna'])->name('pengaturan.pengguna.store');
+    Route::patch('/pengaturan/pengguna/{pengguna}/role', [PengaturanWebController::class, 'updateRolePengguna'])->name('pengaturan.pengguna.role');
+    Route::delete('/pengaturan/pengguna/{pengguna}', [PengaturanWebController::class, 'hapusPengguna'])->name('pengaturan.pengguna.destroy');
 });

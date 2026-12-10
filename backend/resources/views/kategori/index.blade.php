@@ -10,12 +10,12 @@
     </button>
 </div>
 
-@if (session('success'))
+<!-- @if (session('success'))
     <div class="alert alert-success alert-dismissible" role="alert">
         <div class="alert-message">{{ session('success') }}</div>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
-@endif
+@endif -->
 
 @if (session('error'))
     <div class="alert alert-danger alert-dismissible" role="alert">
